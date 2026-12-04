@@ -1,0 +1,26 @@
+name: ci
+
+# Type check, unit tests, and that the committed dist/ is built from src/. The end-to-end tests run in
+# commitwisedev/credvane-cli, where this action is developed.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install -g pnpm@12
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+      - run: git diff --exit-code -- dist || { echo "dist/ is out of date: run pnpm build and commit it" >&2; exit 1; }
