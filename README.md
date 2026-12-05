@@ -100,11 +100,12 @@ pnpm build                      # bundles src/ into dist/index.js, which is comm
 | `the identity holds no active credential for ...` | Nothing active is held for that spec (`404`) |
 | `name one with the policy input` | Several policies match: set `policy` (`409`) |
 
-## Development
+## Where the source is
 
-This repository holds released copies. The source is developed and tested end to end in
-[commitwisedev/credvane-cli](https://github.com/commitwisedev/credvane-cli/tree/main/integrations/credvane-action); send changes
-there.
+Releases are published from [commitwisedev/credvane-action](https://github.com/commitwisedev/credvane-action). The
+source is developed and tested end to end in
+[commitwisedev/credvane-cli](https://github.com/commitwisedev/credvane-cli/tree/main/integrations/credvane-action); send
+changes there.
 
 ## License
 
