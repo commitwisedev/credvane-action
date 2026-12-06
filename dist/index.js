@@ -4,8 +4,8 @@
 var NO_TOKEN = "this job has no OIDC token: give it `permissions: id-token: write` (Forgejo: `enable-openid-connect: true`). Pull requests from forks never get one";
 async function requestToken(runner, audience) {
   const requestUrl = runner.env.ACTIONS_ID_TOKEN_REQUEST_URL;
-  const requestToken2 = runner.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN;
-  if (!requestUrl || !requestToken2) throw new Error(NO_TOKEN);
+  const runnerToken = runner.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN;
+  if (!requestUrl || !runnerToken) throw new Error(NO_TOKEN);
   let url;
   try {
     url = new URL(requestUrl);
@@ -16,12 +16,12 @@ async function requestToken(runner, audience) {
   let res;
   try {
     res = await fetch(url, {
-      headers: { Authorization: `bearer ${requestToken2}`, Accept: "application/json" },
+      headers: { Authorization: `bearer ${runnerToken}`, Accept: "application/json" },
       redirect: "manual",
       signal: AbortSignal.timeout(3e4)
     });
   } catch (e) {
-    throw new Error(`asking the runner for an OIDC token: ${e.message}`);
+    throw new Error(`asking the runner for an OIDC token: ${e.message}`, { cause: e });
   }
   if (res.status !== 200) throw new Error(`the runner refused an OIDC token (${res.status})`);
   let value;
@@ -85,7 +85,7 @@ function describeStatus(status, spec, serverMessage, token) {
   const server = serverMessage ? ` (Credvane said: ${serverMessage})` : "";
   switch (status) {
     case 401:
-      return `Credvane did not trust the OIDC token: its issuer is not configured, it is expired or not yet valid, or its signature does not check${server}.${describeClaims(token)}`;
+      return `Credvane did not trust the OIDC token: no enabled trust policy names its issuer (the issuer is not configured, or its policies are switched off), the token is expired or not yet valid, or its signature does not check${server}.${describeClaims(token)}`;
     case 403:
       return `no trust policy lets this token read "${spec}"${server}. Compare the policy's issuer, audience and claims with the token's:${describeClaims(token)}`;
     case 404:
